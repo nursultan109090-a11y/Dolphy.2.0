@@ -1,10 +1,10 @@
-# 
+
 name: Build dolphy 2.0 APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
@@ -28,11 +28,20 @@ jobs:
       - name: Extract project
         run: |
           ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
-          if [ -z "$ZIP" ]; then
-            echo "ZIP project not found"
-            exit 1
-          fi
           unzip -q "$ZIP" -d extracted
+
+      - name: Set custom icon
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          APP="extracted/dolphy_2.0_android/app/src/main"
+          mkdir -p "$APP/res/mipmap-hdpi" "$APP/res/mipmap-mdpi" "$APP/res/mipmap-xhdpi" "$APP/res/mipmap-xxhdpi" "$APP/res/mipmap-xxxhdpi"
+          convert icon.png -resize 48x48 "$APP/res/mipmap-mdpi/ic_launcher.png"
+          convert icon.png -resize 72x72 "$APP/res/mipmap-hdpi/ic_launcher.png"
+          convert icon.png -resize 96x96 "$APP/res/mipmap-xhdpi/ic_launcher.png"
+          convert icon.png -resize 144x144 "$APP/res/mipmap-xxhdpi/ic_launcher.png"
+          convert icon.png -resize 192x192 "$APP/res/mipmap-xxxhdpi/ic_launcher.png"
+          sed -i 's|@mipmap/[^"]*|@mipmap/ic_launcher|' "$APP/AndroidManifest.xml"
 
       - name: Build APK
         run: |
