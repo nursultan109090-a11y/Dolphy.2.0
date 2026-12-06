@@ -53,3 +53,8 @@ jobs:
         with:
           name: dolphy-2.0-APK
           path: extracted/dolphy_2.0_android/app/build/outputs/apk/debug/app-debug.apk
+                    ICON=$(find . -name 'icon.png' -type f | head -n 1)
+                    if [ -z "$ICON" ]; then
+            echo "icon.png not found"
+            exit 1
+           fi
